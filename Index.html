@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teoriprøve – Bil</title>
+
+  <!-- PWA basics -->
+  <meta name="theme-color" content="#0d6efd">
+  <link rel="apple-touch-icon" href="data:,">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 12px;
+    }
+    .card {
+      background: white;
+      max-width: 900px;
+      margin: auto;
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    }
+    h1 {
+      text-align: center;
+      margin-top: 0;
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+    }
+    .question {
+      margin: 20px 0;
+    }
+    .image {
+      background: #eaeaea;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      margin: 12px 0;
+    }
+    label {
+      display: block;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    button {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #0d6efd;
+      color: white;
+      font-size: 16px;
+      margin: 6px 0;
+      width: 100%;
+    }
+    button.secondary {
+      background: #6c757d;
+    }
+    .nav {
+      display: flex;
+      gap: 10px;
+    }
+    .result {
+      font-size: 20px;
+      text-align: center;
+      margin-top: 16px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Teoriprøve</h1>
+
+  <div class="top">
+    <div id="progress"></div>
+    <div id="timer"></div>
+  </div>
+
+  <div id="questionBox"></div>
+
+  <div class="nav">
+    <button class="secondary" onclick="prev()">Forrige</button>
+    <button onclick="next()">Næste</button>
+  </div>
+
+  <button onclick="finish()">Afslut prøve</button>
+
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const questions = [
+  {q:"Du kører 80 km/t og det begynder at regne kraftigt. Hvad gør du?",
+   a:["Fortsætter med 80 km/t","Sætter farten op","Sætter farten ned"],
+   c:2},
+
+  {q:"Hvad betyder ubetinget vigepligt?",
+   a:["Du skal holde tilbage","Du har forkørselsret","Du må køre hvis der er frit"],
+   c:0},
+
+  {q:"Hvornår må du køre over for gult lys?",
+   a:["Altid","Kun hvis du ikke kan nå at standse sikkert","Aldrig"],
+   c:1},
+
+  {q:"Hvad er promillegrænsen i Danmark?",
+   a:["0,2","0,5","0,8"],
+   c:0},
+
+  {q:"Hvem har vigepligt i et kryds uden skilte?",
+   a:["Den der kommer fra venstre","Den der kommer fra højre","Ingen"],
+   c:1}
+];
+
+// Fyld op til 25 spørgsmål
+while (questions.length < 25) {
+  questions.push({
+    q: "Fældespørgsmål (træning)",
+    a: ["Svar A", "Svar B", "Svar C"],
+    c: 1
+  });
+}
+
+let current = 0;
+let answers = new Array(25).fill(null);
+let time = 25 * 60;
+
+function render() {
+  document.getElementById("progress").textContent =
+    `Spørgsmål ${current + 1} / 25`;
+
+  const q = questions[current];
+  let html = `<div class="question"><strong>${q.q}</strong>`;
+
+  html += `
+    <div class="image">
+      <svg width="280" height="120">
+        <rect x="0" y="50" width="280" height="30" fill="#555"/>
+        <line x1="0" y1="65" x2="280" y2="65"
+              stroke="#fff" stroke-dasharray="10,10"/>
+      </svg>
+    </div>
+  `;
+
+  q.a.forEach((txt, i) => {
+    const checked = answers[current] === i ? "checked" : "";
+    html += `
+      <label>
+        <input type="radio" name="q" ${checked}
+        onclick="answers[${current}] = ${i}">
+        ${txt}
+      </label>
+    `;
+  });
+
+  html += "</div>";
+  document.getElementById("questionBox").innerHTML = html;
+}
+
+function next() {
+  if (current < 24) { current++; render(); }
+}
+
+function prev() {
+  if (current > 0) { current--; render(); }
+}
+
+function finish() {
+  let fejl = 0;
+  questions.forEach((q, i) => {
+    if (answers[i] !== q.c) fejl++;
+  });
+
+  const r = document.getElementById("result");
+  if (fejl <= 5) {
+    r.textContent = `Bestået 🎉 Fejl: ${fejl}`;
+    r.style.color = "green";
+  } else {
+    r.textContent = `Ikke bestået ❌ Fejl: ${fejl}`;
+    r.style.color = "red";
+  }
+}
+
+// Timer
+setInterval(() => {
+  time--;
+  const m = Math.floor(time / 60);
+  const s = time % 60;
+  document.getElementById("timer").textContent =
+    `Tid: ${m}:${s.toString().padStart(2, "0")}`;
+  if (time <= 0) finish();
+}, 1000);
+
+render();
+</script>
+
+</body>
+</html>
